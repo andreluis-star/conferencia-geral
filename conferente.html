@@ -599,6 +599,32 @@
   .trf-troca { font-size:0.7rem; color:#777; margin-top:6px; }
   .trf-troca select { font-size:0.72rem; padding:2px 4px; max-width:100%; }
   .placa-trf { background:#0b5394; color:#fff; font-size:0.6rem; font-weight:800; text-align:center; padding:2px 4px; letter-spacing:0.5px; }
+  /* ── CONSULTA ── */
+  .btn-consulta { background:var(--navy); color:#fff; border:none; border-radius:8px; padding:8px 12px; font-weight:800; font-size:0.82rem; cursor:pointer; }
+  .cons-busca { display:flex; gap:8px; }
+  .cons-busca input { flex:1; min-width:0; border:2px solid var(--navy); border-radius:10px; padding:12px; font-size:1rem; outline:none; text-transform:uppercase; }
+  .cons-busca button { background:var(--navy); color:#fff; border:none; border-radius:10px; padding:0 16px; font-weight:800; font-size:0.9rem; }
+  .cons-filtros { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; font-size:0.76rem; color:#666; }
+  .cons-filtros select { font-size:0.8rem; padding:5px 6px; border:1px solid #ccd; border-radius:8px; }
+  .cons-dica { font-size:0.72rem; color:#999; margin-top:8px; }
+  .cons-sec { font-size:0.8rem; font-weight:900; color:var(--navy); text-transform:uppercase; margin:14px 2px 8px; display:flex; justify-content:space-between; }
+  .cons-sec small { font-weight:700; color:#999; text-transform:none; }
+  .cons-card { background:#fff; border-radius:var(--radius); padding:12px; margin-bottom:10px; box-shadow:0 2px 6px rgba(0,0,0,0.07); border-left:5px solid #ccd; }
+  .cons-card.ent { border-left-color:#1a7a3c; } .cons-card.sai { border-left-color:#7a1a1a; }
+  .cons-topo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .cons-placa { background:#000; color:#fff; font-weight:900; letter-spacing:1px; padding:2px 8px; border-radius:5px; font-size:0.92rem; }
+  .cons-tag { font-size:0.64rem; font-weight:800; padding:2px 7px; border-radius:8px; background:#eef1f6; color:#334; }
+  .cons-tag.ent { background:#e9f6ec; color:#1a5c1a; } .cons-tag.sai { background:#fdeeee; color:#7a1a1a; }
+  .cons-tag.ok { background:var(--green); color:#fff; } .cons-tag.pend { background:var(--amber); color:#111; }
+  .cons-info { font-size:0.78rem; color:#444; margin-top:6px; line-height:1.45; }
+  .cons-info b { color:var(--navy); }
+  .cons-nfs { margin-top:6px; border-top:1px dashed #e3e7ef; padding-top:6px; }
+  .cons-nf { font-size:0.74rem; color:#333; padding:3px 0; border-bottom:1px solid #f4f4f4; overflow-wrap:anywhere; }
+  .cons-nf:last-child { border-bottom:none; }
+  .cons-nf .st-ok { color:#1a7a3c; font-weight:800; } .cons-nf .st-no { color:#c0392b; font-weight:800; } .cons-nf .st-pd { color:#999; font-weight:700; }
+  mark.cons-hl { background:#fff2a8; padding:0 1px; border-radius:2px; }
+  .cons-abrir { margin-top:8px; background:var(--amber); color:var(--navy); border:none; border-radius:8px; padding:7px 12px; font-weight:800; font-size:0.78rem; cursor:pointer; }
+  .cons-mais { font-size:0.72rem; color:#888; margin-top:4px; }
   .placa-conf { font-size:0.62rem; color:#1a5c1a; text-align:center; padding:3px 4px 0; line-height:1.3; }
 </style>
 <style id="etq-css-preview"></style>
@@ -648,6 +674,7 @@
       <input type="date" id="sel-date" onchange="loadPlacas()"/>
       <button class="btn-refresh" onclick="loadPlacas()">↻</button>
       <button class="btn-bipador" onclick="location.href='bipador.html?dia='+document.getElementById('sel-date').value">📟 Bipador</button>
+      <button class="btn-consulta" onclick="openConsulta()" title="Procurar veículo, nota, motorista ou cliente">🔍 Consulta</button>
     </div>
     <div class="form-card trf-sp-box" id="trf-sp-box" style="display:none;"></div>
     <div class="form-card" id="resumo-paletes-dia">
@@ -965,6 +992,16 @@
       <div class="form-card">
         <h4>🪵 Paletes</h4>
         <div id="ins-av-paletes-list" class="item-cards-grid"></div>
+
+        <!-- Paletes destinados a um cliente (controle paralelo) — igual ao lançamento por veículo -->
+        <div style="margin-top:14px;border-top:1px dashed #ddd;padding-top:12px;">
+          <div style="font-size:0.85rem;font-weight:600;color:var(--navy);">🏷️ Paletes para cliente <span style="font-weight:400;color:#888;">(opcional)</span></div>
+          <p style="font-size:0.76rem;color:#999;margin:4px 0 8px;">
+            Se parte dos paletes é de um cliente específico (ex.: BRAFT), lance essas unidades aqui, à parte dos paletes normais acima.
+          </p>
+          <div id="ins-av-paletes-cliente-list"></div>
+          <button type="button" class="btn-add-palete" onclick="addPaleteClienteRow('ins-av-paletes-cliente-list')">+ Adicionar palete para cliente</button>
+        </div>
       </div>
       <div class="form-card">
         <h4>📦 Insumos</h4>
@@ -985,6 +1022,41 @@
         <textarea id="ins-obs" placeholder="Observações sobre a movimentação de insumos…"></textarea>
       </div>
       <button class="btn-submit" onclick="submeterInsumosAvulso()">✔ CONFIRMAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TELA 5: CONSULTA — procurar veículo, NF, motorista, cliente
+═══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-consulta">
+  <div style="padding-top:var(--hdr-h, calc(56px + env(safe-area-inset-top,0px)));">
+    <div class="form-header">
+      <button class="back-btn" onclick="goBack()">◀ VOLTAR</button>
+      <div>
+        <div class="form-header-title">🔍 Consulta</div>
+        <div class="form-header-sub">Veículo, nota, motorista, cliente…</div>
+      </div>
+    </div>
+    <div style="padding:14px 14px calc(80px + var(--safe-bottom));">
+      <div class="form-card">
+        <div class="cons-busca">
+          <input type="search" id="cons-termo" placeholder="Placa, NF, MD, OC, motorista, cliente…" autocomplete="off"
+                 enterkeyhint="search" onkeydown="if(event.key==='Enter'){this.blur();executarConsulta();}"/>
+          <button type="button" onclick="executarConsulta()">Buscar</button>
+        </div>
+        <div class="cons-filtros">
+          <span>Histórico de conferências:</span>
+          <select id="cons-periodo" onchange="executarConsulta()">
+            <option value="0">Só a programação do dia</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+          </select>
+        </div>
+        <div class="cons-dica">Procura na programação do dia selecionado (planilha) e nas conferências já registradas. Pode digitar só parte: "3850", "RENATO", "BRAFT", "NPJ4".</div>
+      </div>
+      <div id="cons-resultados"></div>
     </div>
   </div>
 </div>
@@ -3542,8 +3614,8 @@ function _pcToggleCustom(sel){
   custom.style.display = sel.value==='OUTROS' ? 'block' : 'none';
   if (sel.value!=='OUTROS') custom.value='';
 }
-function addPaleteClienteRow(){
-  const list = document.getElementById('paletes-cliente-list');
+function addPaleteClienteRow(listId){
+  const list = document.getElementById(listId || 'paletes-cliente-list');
   if (!clientesPaleteCache.length){
     if (!list.querySelector('.pc-empty')){
       list.insertAdjacentHTML('beforeend', `<div class="pc-empty">${_paleteClienteRowHtml()}</div>`);
@@ -3553,9 +3625,9 @@ function addPaleteClienteRow(){
   list.insertAdjacentHTML('beforeend', _paleteClienteRowHtml());
 }
 // Coleta as linhas de cliente como itens de palete com `destino`
-function coletarPaletesCliente(){
+function coletarPaletesCliente(listId){
   const out = [];
-  document.querySelectorAll('#paletes-cliente-list .palete-cliente-row').forEach(row=>{
+  document.querySelectorAll('#' + (listId || 'paletes-cliente-list') + ' .palete-cliente-row').forEach(row=>{
     const qtd = parseInt(row.querySelector('.pc-qtd')?.value)||0;
     const cliente = row.querySelector('.pc-cliente')?.value || '';
     if (qtd<=0 || !cliente) return;
@@ -3569,8 +3641,8 @@ function coletarPaletesCliente(){
   });
   return out;
 }
-function resetPaletesCliente(){
-  const list = document.getElementById('paletes-cliente-list');
+function resetPaletesCliente(listId){
+  const list = document.getElementById(listId || 'paletes-cliente-list');
   if (list) list.innerHTML = '';
 }
 
@@ -4545,6 +4617,7 @@ function openInsumos() {
     </label>`;
   setInsTipo('SAIDA');
   renderPaletesAvulso();
+  resetPaletesCliente('ins-av-paletes-cliente-list');
   renderInsumosAvulso();
   document.getElementById('ins-placa').value='';
   document.getElementById('ins-obs').value='';
@@ -4651,6 +4724,8 @@ async function submeterInsumosAvulso() {
         paletesSel.push({tipo, tipoCustom, quantidade:qtd});
       }
     });
+    // Paletes destinados a cliente (controle paralelo) — mesmo formato do lançamento por veículo (campo `destino`)
+    coletarPaletesCliente('ins-av-paletes-cliente-list').forEach(p => paletesSel.push(p));
     if(!insumosSel.length && !paletesSel.length){loading(false);showToast('Adicione pelo menos um insumo ou palete com quantidade.','warning');return;}
     const placaInformada = formatPlaca(document.getElementById('ins-placa').value);
     const placa = placaInformada || '—';
@@ -4687,7 +4762,7 @@ async function submeterInsumosAvulso() {
     // conferência por veículo. ──
     const itensDescricao = [
       ...insumosSel.map(i=>`${i.insumoNome} x${i.quantidade}`),
-      ...paletesSel.map(p=>`${p.tipo==='OUTROS'?(p.tipoCustom||'Outros'):p.tipo} x${p.quantidade}`)
+      ...paletesSel.map(p=>`${p.tipo==='OUTROS'?(p.tipoCustom||'Outros'):p.tipo}${p.destino?` → ${p.destino}`:''} x${p.quantidade}`)
     ];
     await db.collection('discrepancias').add({
       tipo: 'AVULSO',
@@ -5040,6 +5115,192 @@ async function abrirPlacaDaUrl() {
   else showToast(`Placa ${placa} não está na programação deste dia.`, 'warning');
 }
 
+// ═══════════════════════════════════════════════════════
+//  TELA 5: CONSULTA — procura veículo, NF, motorista, cliente
+//  Fontes: (1) programação do dia carregada (planilha) e
+//          (2) conferências registradas (coleção operacoes) no período.
+// ═══════════════════════════════════════════════════════
+const _consCache = { dias: null, desde: 0, ops: [] };   // operações do período (evita baixar de novo a cada busca)
+
+function openConsulta() {
+  goTo('screen-consulta');
+  const inp = document.getElementById('cons-termo');
+  if (!inp.value) document.getElementById('cons-resultados').innerHTML = '';
+  setTimeout(() => inp.focus(), 150);
+}
+
+// Normaliza para comparar: maiúsculo, sem acento, espaços simples
+function _consNorm(s) { return _normTxt(s).toUpperCase().replace(/\s+/g, ' ').trim(); }
+// Versão compacta (só letras/números) — "NPJ-4E43" acha "NPJ4E43", "26BR 0002" acha "26BR0002"
+function _consCompact(s) { return _consNorm(s).replace(/[^A-Z0-9]/g, ''); }
+function _consBate(valor, termo) {
+  if (valor == null || valor === '') return false;
+  const v = _consNorm(valor);
+  if (v.includes(termo.n)) return true;
+  return termo.c.length >= 3 && _consCompact(valor).includes(termo.c);
+}
+// Destaca o trecho encontrado
+function _consHl(valor, termo) {
+  const txt = valor == null ? '' : String(valor);
+  if (!txt) return '';
+  const norm = _normTxt(txt).toUpperCase();
+  const i = norm.indexOf(termo.n);
+  if (i < 0 || !termo.n) return escConf(txt);
+  return escConf(txt.slice(0, i)) + '<mark class="cons-hl">' + escConf(txt.slice(i, i + termo.n.length)) + '</mark>' + escConf(txt.slice(i + termo.n.length));
+}
+
+async function executarConsulta() {
+  const bruto = document.getElementById('cons-termo').value;
+  const box = document.getElementById('cons-resultados');
+  const termo = { n: _consNorm(bruto), c: _consCompact(bruto) };
+  if (termo.n.length < 2) { box.innerHTML = '<p style="text-align:center;color:#aaa;padding:16px;">Digite pelo menos 2 caracteres.</p>'; return; }
+  const dias = parseInt(document.getElementById('cons-periodo').value) || 0;
+
+  let html = _consProgramacao(termo);
+  box.innerHTML = html + (dias ? '<p style="text-align:center;color:#aaa;padding:12px;">⏳ Buscando nas conferências registradas…</p>' : '');
+  if (!dias) return;
+  try {
+    html += await _consHistorico(termo, dias);
+  } catch (e) {
+    console.error('consulta:', e);
+    html += `<p style="text-align:center;color:#dc3545;padding:12px;">Erro ao buscar no histórico: ${escConf(e.message)}</p>`;
+  }
+  // Só atualiza se o termo ainda for o mesmo (o usuário pode ter buscado outra coisa enquanto carregava)
+  if (_consNorm(document.getElementById('cons-termo').value) === termo.n) box.innerHTML = html;
+}
+
+// (1) Programação do dia — linhas da planilha que batem, agrupadas por veículo
+function _consProgramacao(termo) {
+  const dia = document.getElementById('sel-date').value;
+  const diaBr = dia ? dia.split('-').reverse().join('/') : '';
+  if (!groupedByPlate || !groupedByPlate.length) {
+    return `<div class="cons-sec">📋 Programação ${diaBr}<small>não carregada</small></div>
+      <p style="font-size:0.78rem;color:#999;padding:0 4px 6px;">Nenhum veículo carregado para este dia.</p>`;
+  }
+  const achados = [];
+  groupedByPlate.forEach((g, gi) => {
+    const linhas = [];
+    const placaBate = _consBate(g.placa, termo);
+    (g.vehicles || []).forEach((v, idx) => {
+      const d = _dadosLinhaNf(v, idx);
+      const mot = v['Motorista'] || _colConf(v, 'B', 'Motorista');
+      const cli = v._cliente || '';
+      const campos = [d.nf, d.md, d.oc, d.di, d.dest, d.cidade, d.tituloOp, d.servico, mot, cli];
+      if (placaBate || campos.some(c => _consBate(c, termo))) linhas.push({ v, d, mot, cli, tipo: _tipoLinha(v) });
+    });
+    if (placaBate || linhas.length) achados.push({ g, gi, linhas, placaBate });
+  });
+
+  let h = `<div class="cons-sec">📋 Programação ${diaBr}<small>${achados.length} veículo(s)</small></div>`;
+  if (!achados.length) return h + '<p style="font-size:0.78rem;color:#999;padding:0 4px 6px;">Nada encontrado na programação deste dia.</p>';
+
+  achados.forEach(({ g, gi, linhas }) => {
+    const mot = (g.vehicles[0] && (g.vehicles[0]['Motorista'] || _colConf(g.vehicles[0], 'B', 'Motorista'))) || '';
+    const tipos = _tiposDoGrupo(g);
+    const stTxt = tipos.map(t => {
+      const st = completedOps[`${g.placa}_${t}`];
+      const cls = st === 'CONCLUIDA' ? 'ok' : st === 'PARCIAL' ? 'pend' : (t === 'ENTRADA' ? 'ent' : 'sai');
+      const lbl = (t === 'ENTRADA' ? '📥 ENTRADA' : '📤 SAÍDA') + (st === 'CONCLUIDA' ? ' ✔' : st === 'PARCIAL' ? ' · PENDENTE' : '');
+      return `<span class="cons-tag ${cls}">${lbl}</span>`;
+    }).join('');
+    const mostrar = linhas.slice(0, 8);
+    const nfsHtml = mostrar.map(({ d, mot: m, cli, tipo }) => `<div class="cons-nf">
+        ${tipo === 'ENTRADA' ? '📥' : '📤'} ${d.nf ? `<b>NF ${_consHl(d.nf, termo)}</b>` : `<b>${_consHl(d.tituloOp, termo)}</b>`}
+        ${d.md ? ` · MD ${_consHl(d.md, termo)}` : ''}${d.oc ? ` · OC ${_consHl(d.oc, termo)}` : ''}
+        ${d.dest ? `<br>${_consHl(d.dest, termo)}` : ''}${d.cidade ? ` · ${_consHl(d.cidade, termo)}` : ''}${d.vol ? ` · Vol ${escConf(d.vol)}` : ''}
+        ${cli && _consBate(cli, termo) ? `<br>Cliente: ${_consHl(cli, termo)}` : ''}
+        ${m && m !== mot && _consBate(m, termo) ? `<br>Motorista: ${_consHl(m, termo)}` : ''}
+      </div>`).join('');
+    h += `<div class="cons-card">
+      <div class="cons-topo"><span class="cons-placa">${_consHl(g.placa, termo)}</span>${stTxt}</div>
+      <div class="cons-info">${mot ? `🧑‍✈️ <b>${_consHl(mot, termo)}</b> · ` : ''}${g.vehicles.length} linha(s) na programação</div>
+      ${nfsHtml ? `<div class="cons-nfs">${nfsHtml}</div>` : ''}
+      ${linhas.length > mostrar.length ? `<div class="cons-mais">+ ${linhas.length - mostrar.length} linha(s)…</div>` : ''}
+      <button type="button" class="cons-abrir" onclick="_consAbrirVeiculo(${gi}, '${linhas[0] ? linhas[0].tipo : ''}')">Abrir veículo ▶</button>
+    </div>`;
+  });
+  return h;
+}
+
+function _consAbrirVeiculo(gi, tipo) {
+  const g = groupedByPlate[gi];
+  if (!g) { showToast('Veículo não está mais carregado — atualize a lista.', 'warning'); return; }
+  openConferencia(g, tipo || undefined);
+}
+
+// (2) Conferências registradas — coleção operacoes no período
+async function _consCarregarOps(dias) {
+  const agora = Date.now();
+  // Reaproveita por 3 min se o período for o mesmo (ou menor que o já baixado)
+  if (_consCache.dias != null && _consCache.dias >= dias && agora - _consCache.em < 180000) {
+    const limite = agora - dias * 86400000;
+    return _consCache.ops.filter(o => o._ms >= limite);
+  }
+  const ini = new Date(); ini.setHours(0, 0, 0, 0); ini.setDate(ini.getDate() - dias);
+  const snap = await db.collection('operacoes')
+    .where('timestamp', '>=', firebase.firestore.Timestamp.fromDate(ini)).get();
+  const ops = snap.docs.map(d => {
+    const o = d.data();
+    return { id: d.id, ...o, fotos: undefined, _ms: o.timestamp && o.timestamp.toMillis ? o.timestamp.toMillis() : 0 };
+  });
+  ops.sort((a, b) => b._ms - a._ms);
+  Object.assign(_consCache, { dias, em: agora, ops });
+  return ops;
+}
+
+async function _consHistorico(termo, dias) {
+  const ops = await _consCarregarOps(dias);
+  const nomePal = p => p.tipo === 'PBR' ? 'PBR' : p.tipo === 'DESCARTAVEL' ? 'Descartável' : (p.tipoCustom || 'Outros');
+  const achados = [];
+  for (const op of ops) {
+    const cab = [op.placa, op.motorista, op.cliente, op.conferenteNome, op.observacoes];
+    const cabBate = cab.some(c => _consBate(c, termo));
+    const nfsBate = (op.nfs || []).filter(n => [n.nf, n.md, n.oc, n.di, n.destinatario, n.cidadeDestino, n.tituloOp, n.servico, n.observacao].some(c => _consBate(c, termo)));
+    const palBate = (op.paletes || []).some(p => _consBate(p.destino, termo));
+    if (cabBate || nfsBate.length || palBate) achados.push({ op, nfsBate });
+  }
+  const MAX = 60;
+  let h = `<div class="cons-sec">🗂 Conferências registradas<small>${achados.length} em ${dias} dias${achados.length > MAX ? ` · mostrando ${MAX}` : ''}</small></div>`;
+  if (!achados.length) return h + '<p style="font-size:0.78rem;color:#999;padding:0 4px 6px;">Nenhuma conferência encontrada no período.</p>';
+
+  achados.slice(0, MAX).forEach(({ op, nfsBate }) => {
+    const ent = op.tipoExecucao === 'ENTRADA';
+    const avulso = op.tipoRegistro === 'INSUMOS_AVULSO';
+    const st = op.status === 'CONCLUIDA' ? '<span class="cons-tag ok">CONCLUÍDA</span>' : op.status === 'PARCIAL' ? '<span class="cons-tag pend">PENDENTE</span>' : `<span class="cons-tag">${escConf(op.status || '')}</span>`;
+    const dt = op._ms ? new Date(op._ms) : null;
+    const dtTxt = dt ? dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—';
+    const nfs = op.nfs || [];
+    const ok = nfs.filter(n => n.status === 'OK').length, no = nfs.filter(n => n.status === 'NAO_OK').length;
+    const pal = (op.paletes || []).filter(p => (parseInt(p.quantidade) || 0) > 0)
+      .map(p => `${escConf(nomePal(p))}${p.destino ? ` → <b>${_consHl(p.destino, termo)}</b>` : ''}: ${parseInt(p.quantidade) || 0}`).join(' · ');
+    const mostrar = (nfsBate.length ? nfsBate : []).slice(0, 6);
+    const nfsHtml = mostrar.map(n => {
+      const s = n.status === 'OK' ? '<span class="st-ok">OK</span>' : n.status === 'NAO_OK' ? '<span class="st-no">NÃO OK</span>' : '<span class="st-pd">pendente</span>';
+      return `<div class="cons-nf">${s} · ${n.nf ? `<b>NF ${_consHl(n.nf, termo)}</b>` : `<b>${_consHl(n.tituloOp || '—', termo)}</b>`}
+        ${n.md ? ` · MD ${_consHl(n.md, termo)}` : ''}${n.oc ? ` · OC ${_consHl(n.oc, termo)}` : ''}
+        ${n.destinatario ? `<br>${_consHl(n.destinatario, termo)}` : ''}${n.cidadeDestino ? ` · ${_consHl(n.cidadeDestino, termo)}` : ''}
+        ${n.status === 'NAO_OK' && (n.observacao || n.quantidadeAveriguada != null) ? `<br>⚠ ${n.quantidadeAveriguada != null ? 'Qtd ' + escConf(n.quantidadeAveriguada) + ' · ' : ''}${_consHl(n.observacao || '', termo)}` : ''}
+        ${n.volumesBipados ? ` · 📟 ${n.volumesBipados}/${n.volumesEsperados || '?'}` : ''}
+      </div>`;
+    }).join('');
+    h += `<div class="cons-card ${ent ? 'ent' : 'sai'}">
+      <div class="cons-topo"><span class="cons-placa">${_consHl(op.placa || '—', termo)}</span>
+        <span class="cons-tag ${ent ? 'ent' : 'sai'}">${ent ? '📥 ENTRADA' : '📤 SAÍDA'}</span>${st}${avulso ? '<span class="cons-tag">AVULSO</span>' : ''}${op.transferencia ? '<span class="cons-tag">TRANSF.</span>' : ''}</div>
+      <div class="cons-info">📅 <b>${dtTxt}</b>${op.dataRef ? ` (prog. ${escConf(op.dataRef)})` : ''}
+        ${op.motorista ? `<br>🧑‍✈️ ${_consHl(op.motorista, termo)}` : ''}
+        ${op.cliente ? `<br>🏢 ${_consHl(op.cliente, termo)}` : ''}
+        <br>✔ Conferente: ${_consHl(op.conferenteNome || '—', termo)}
+        ${nfs.length ? `<br>📋 ${nfs.length} NF(s): ${ok} OK${no ? ` · <span style="color:#c0392b;font-weight:800;">${no} NÃO OK</span>` : ''}${nfs.length - ok - no ? ` · ${nfs.length - ok - no} pendente(s)` : ''}` : ''}
+        ${pal ? `<br>🪵 ${pal}` : ''}
+        ${op.observacoes && _consBate(op.observacoes, termo) ? `<br>📝 ${_consHl(op.observacoes, termo)}` : ''}
+      </div>
+      ${nfsHtml ? `<div class="cons-nfs">${nfsHtml}</div>` : ''}
+      ${nfsBate.length > mostrar.length ? `<div class="cons-mais">+ ${nfsBate.length - mostrar.length} NF(s)…</div>` : ''}
+    </div>`;
+  });
+  return h;
+}
+
 function goTo(screenId) {
   _medirCabecalho();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -5116,7 +5377,7 @@ function goBack() {
 //  atualizado online; aqui detectamos quando há versão nova
 //  e oferecemos o botão de atualizar / reciclar.
 // ═══════════════════════════════════════════════════════
-const APP_VERSION = '2026.11.18-6';
+const APP_VERSION = '2026.12.07-1';
 
 function registrarServiceWorker() {
   const tag = document.getElementById('app-version-tag');
