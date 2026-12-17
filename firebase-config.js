@@ -314,8 +314,10 @@ function findOpColValue(row) {
       if (val) return val;
     }
   }
-  // Fallback: coluna Serviço ou coluna A por posição (sempre é a col de operação)
-  return (row['Serviço'] || row['Servico'] || row['_CA'] || '').trim();
+  // Sem título em A1 (acontece em algumas abas): a operação é SEMPRE a coluna A.
+  // Serviço (EXPRESSO/ECONOMICO…) só se a coluna A estiver vazia — antes vinha primeiro
+  // e transformava toda ENTREGA/EMBARQUE com serviço preenchido em ENTRADA.
+  return ((row['_CA'] || '').trim() || row['Serviço'] || row['Servico'] || '').trim();
 }
 
 /**
